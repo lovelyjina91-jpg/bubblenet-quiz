@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 4 More Reading 1 — Bubble-Net Feeding 변형문제</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449;
+    --accent:#38bdf8; --accent2:#22d3ee; --ok:#34d399; --bad:#f87171;
+    --txt:#e2e8f0; --sub:#94a3b8; --line:#334155;
+  }
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:linear-gradient(160deg,#0f172a,#11203b 60%,#0b1530);
+    color:var(--txt); line-height:1.6; padding:16px 12px 48px;
+    max-width:720px; margin:0 auto; min-height:100vh;
+  }
+  .badge{display:inline-block;background:var(--accent);color:#04263a;font-weight:800;
+    padding:4px 12px;border-radius:999px;font-size:13px;letter-spacing:.3px;}
+  h1{font-size:21px;margin:12px 0 4px;line-height:1.35;}
+  .sub{color:var(--sub);font-size:14px;margin:0 0 16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:18px 16px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.25);}
+  .passage{font-size:14.5px;color:#cbd5e1;background:var(--card2);border-radius:14px;
+    padding:14px;border:1px solid var(--line);}
+  .passage b{color:var(--accent2);}
+  .pill{display:inline-flex;gap:6px;align-items:center;background:var(--card2);
+    border:1px solid var(--line);color:var(--sub);font-size:12.5px;padding:4px 10px;border-radius:999px;}
+  .progwrap{height:9px;background:#0b1322;border-radius:999px;overflow:hidden;margin:14px 0 4px;border:1px solid var(--line);}
+  .progbar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s;}
+  .qnum{color:var(--accent2);font-weight:800;font-size:13px;letter-spacing:.5px;}
+  .qtype{float:right;font-size:11.5px;color:var(--sub);background:var(--card2);
+    border:1px solid var(--line);padding:2px 9px;border-radius:999px;}
+  .qtext{font-size:17px;font-weight:700;margin:8px 0 14px;line-height:1.5;}
+  .qtext .en{display:block;font-weight:500;color:#cbd5e1;font-size:15px;margin-top:6px;
+    background:var(--card2);padding:10px 12px;border-radius:10px;border:1px solid var(--line);}
+  .opt{display:flex;align-items:center;gap:11px;background:var(--card2);border:1.5px solid var(--line);
+    border-radius:13px;padding:13px 14px;margin-bottom:10px;cursor:pointer;transition:.15s;font-size:15.5px;}
+  .opt:hover{border-color:var(--accent);}
+  .opt.sel{border-color:var(--accent);background:#0e3349;}
+  .opt .key{flex:0 0 26px;height:26px;border-radius:8px;background:#0b1322;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--accent2);}
+  .opt.sel .key{background:var(--accent);color:#04263a;border-color:var(--accent);}
+  input[type=text]{width:100%;font-size:17px;padding:14px;border-radius:13px;border:1.5px solid var(--line);
+    background:var(--card2);color:var(--txt);outline:none;}
+  input[type=text]:focus{border-color:var(--accent);}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:800;
+    cursor:pointer;margin-top:6px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#04263a;}
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);}
+  .hint{color:var(--sub);font-size:12.5px;text-align:center;margin-top:10px;}
+  .hint kbd{background:#0b1322;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--accent2);}
+  /* result */
+  .score{font-size:46px;font-weight:900;text-align:center;background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin:6px 0;}
+  .scoresub{text-align:center;color:var(--sub);margin-bottom:8px;}
+  .rev{border-radius:13px;padding:13px 14px;margin-bottom:11px;border:1px solid var(--line);background:var(--card2);}
+  .rev.correct{border-left:5px solid var(--ok);}
+  .rev.wrong{border-left:5px solid var(--bad);}
+  .rev .rq{font-weight:700;font-size:14.5px;margin-bottom:6px;}
+  .rev .line{font-size:13.5px;margin:3px 0;}
+  .rev .you{color:var(--bad);} .rev .ans{color:var(--ok);}
+  .rev .ex{font-size:13.5px;color:#cbd5e1;margin-top:8px;background:#0b1322;border-radius:9px;padding:10px;border:1px solid var(--line);}
+  .tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;}
+  .tag.ok{background:rgba(52,211,153,.15);color:var(--ok);}
+  .tag.no{background:rgba(248,113,113,.15);color:var(--bad);}
+  .endmsg{text-align:center;font-size:18px;font-weight:800;color:var(--accent2);margin:18px 0 6px;}
+  .copybox{white-space:pre-wrap;background:#0b1322;border:1px solid var(--line);border-radius:12px;
+    padding:12px;font-size:13px;color:#cbd5e1;max-height:260px;overflow:auto;margin-top:10px;}
+  .hidden{display:none;}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ok);color:#04261a;
+    font-weight:800;padding:12px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:.3s;z-index:50;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<div id="screen-start">
+  <span class="badge">Lesson 4 · More Reading 1</span>
+  <h1>🐋 Bubble-Net Feeding 변형문제</h1>
+  <p class="sub">문성중 2학년 · 한승주 학생 전용 &nbsp;|&nbsp; 총 19문항 (독해·어휘·문장완성·문법)</p>
+
+  <div class="card">
+    <div class="pill">📖 먼저 지문을 한 번 읽어보세요</div>
+    <div class="passage" style="margin-top:12px">
+      <b>Bubble-Net Feeding</b><br><br>
+      Humpback whales eat small fish and krill. During the summer, they focus on eating.
+      They eat up to 1.5 tons of krill a day. Humpback whales catch food in various ways.
+      Among them, there is a special hunting skill. It is bubble-net feeding.
+      First, a humpback whale swims in a circle underwater. When it moves like this, it blows bubbles.
+      These bubbles rise to the surface and form a net. It traps the fish inside.
+      After the net is ready, the whale swims straight up through the center and opens its mouth wide to catch the fish.
+      Isn't it amazing? Humpback whales sometimes work together in groups to make bigger bubble nets.
+      They show beautiful teamwork and catch more fish.
+      Bubble-net feeding is useful for humpback whales because they use less energy to catch food.
+      It is one of the smartest hunting skills in the ocean.
+    </div>
+  </div>
+
+  <button class="btn" onclick="startQuiz()">시작하기 ▶</button>
+  <p class="hint"><kbd>Enter</kbd> 키로도 시작/다음/제출 가능 · 객관식은 <kbd>1</kbd>~<kbd>5</kbd> 숫자키로 선택</p>
+</div>
+
+<div id="screen-quiz" class="hidden">
+  <div class="progwrap"><div class="progbar" id="progbar"></div></div>
+  <p class="sub" id="progtext" style="margin:6px 0 14px"></p>
+  <div class="card">
+    <div><span class="qnum" id="qnum"></span><span class="qtype" id="qtype"></span></div>
+    <div class="qtext" id="qtext"></div>
+    <div id="answerArea"></div>
+  </div>
+  <button class="btn" id="nextBtn" onclick="submitAnswer()">제출 ▶</button>
+  <p class="hint" id="quizHint"></p>
+</div>
+
+<div id="screen-result" class="hidden">
+  <span class="badge">결과</span>
+  <h1>📊 채점 결과</h1>
+  <div class="card">
+    <div class="score" id="scoreNum"></div>
+    <div class="scoresub" id="scoreMsg"></div>
+  </div>
+  <h1 style="font-size:18px">📝 문제 해설</h1>
+  <div id="reviewList"></div>
+
+  <div class="card">
+    <div class="pill">💬 지나티처에게 결과 보내기</div>
+    <p class="sub" style="margin:10px 0 0">아래 버튼을 누르면 <b style="color:#cbd5e1">문제 · 내가 쓴 답 · 정답 · 해설</b>이 모두 복사돼요. 카카오톡에 붙여넣기 해서 지나티처에게 보내주세요!</p>
+    <div class="copybox" id="copyPreview"></div>
+    <button class="btn" style="margin-top:12px" onclick="copyResult()">📋 결과 메시지 복사하기</button>
+    <button class="btn ghost" onclick="location.reload()">🔄 다시 풀기</button>
+  </div>
+
+  <div class="endmsg">수고했습니당 ~~~ ㅎㅎㅎ</div>
+</div>
+
+<div class="toast" id="toast">복사 완료! 📋</div>
+
+<script>
+const STUDENT = "문성중 2학년 한승주";
+const questions = [
+  // ---------- 독해 / 내용일치 ----------
+  { type:"mc",
+    cat:"독해·빈칸",
+    q:"윗글의 빈칸에 들어갈 말로 알맞은 것은?",
+    en:"They show beautiful __________ and catch more fish.",
+    options:["smiles","colors","teamwork","friendship","voices"],
+    answer:2,
+    ex:"혹등고래가 '무리 지어 함께(work together in groups)' 더 큰 그물을 만든다는 내용이므로 '협동(teamwork)'이 알맞아요." },
+
+  { type:"mc",
+    cat:"내용일치",
+    q:"윗글의 내용과 일치하는 것은?",
+    options:[
+      "혹등고래는 큰 물고기를 먹는다.",
+      "혹등고래는 겨울 동안 먹는 것에 집중한다.",
+      "혹등고래는 단 하나의 사냥 기술만 가지고 있다.",
+      "혹등고래는 무리를 이루어 먹이를 잡지 않는다.",
+      "혹등고래는 거품 그물 먹이잡이를 할 때 에너지를 덜 쓴다."],
+    answer:4,
+    ex:"본문 'they use less energy to catch food' 와 일치해요. ① small fish(작은 물고기), ② summer(여름), ③ various ways(여러 방법), ④ sometimes work together(가끔 함께 함) 이므로 모두 틀려요." },
+
+  { type:"mc",
+    cat:"독해",
+    q:"혹등고래가 먹는 것으로 알맞은 것은?",
+    options:["오징어만","작은 물고기와 크릴","큰 물고기","해초와 새우","플랑크톤만"],
+    answer:1,
+    ex:"첫 문장 'Humpback whales eat small fish and krill.' — 작은 물고기와 크릴을 먹어요." },
+
+  { type:"mc",
+    cat:"독해",
+    q:"혹등고래가 하루에 먹는 크릴의 양은?",
+    options:["1.5 kg","최대 15톤","최대 1.5톤","5톤","0.5톤"],
+    answer:2,
+    ex:"'They eat up to 1.5 tons of krill a day.' — 하루 최대 1.5톤(up to = ~까지/최대)." },
+
+  { type:"mc",
+    cat:"독해·순서",
+    q:"거품 그물 먹이잡이의 '첫 번째' 단계는?",
+    options:[
+      "수면에서 거품을 분다",
+      "물속에서 원을 그리며 헤엄친다",
+      "입을 크게 벌린다",
+      "곧장 위로 헤엄쳐 올라간다",
+      "다른 고래들과 무리를 짓는다"],
+    answer:1,
+    ex:"'First, a humpback whale swims in a circle underwater.' — 가장 먼저 물속에서 원을 그리며 헤엄쳐요." },
+
+  { type:"mc",
+    cat:"독해",
+    q:"고래가 분 거품(bubbles)은 수면으로 올라가서 무엇을 만드는가?",
+    options:["파도(a wave)","원(a circle)","그물(a net)","구멍(a hole)","다리(a bridge)"],
+    answer:2,
+    ex:"'These bubbles rise to the surface and form a net.' — 거품이 수면으로 올라가 '그물(net)'을 만들어요." },
+
+  { type:"mc",
+    cat:"독해",
+    q:"그물이 준비된 후 고래의 행동으로 알맞은 것은?",
+    options:[
+      "조용히 그 자리에 머문다",
+      "거품을 더 많이 분다",
+      "그물 가장자리를 따라 헤엄친다",
+      "중심을 통해 곧장 위로 올라가 입을 크게 벌린다",
+      "다시 원을 그린다"],
+    answer:3,
+    ex:"'the whale swims straight up through the center and opens its mouth wide' — 중심(center)을 통해 곧장 올라가 입을 크게 벌려요." },
+
+  { type:"mc",
+    cat:"독해·주제",
+    q:"거품 그물 먹이잡이가 혹등고래에게 유용한 이유는?",
+    options:[
+      "먹이를 잡는 데 에너지를 덜 쓰기 때문에",
+      "더 깊이 잠수할 수 있기 때문에",
+      "다른 고래를 쫓아낼 수 있기 때문에",
+      "여름에만 쓸 수 있기 때문에",
+      "더 빨리 헤엄칠 수 있기 때문에"],
+    answer:0,
+    ex:"'useful ... because they use less energy to catch food' — 에너지를 덜 쓰기 때문에 유용해요." },
+
+  { type:"mc",
+    cat:"독해·지시어",
+    q:"밑줄 친 'It traps the fish inside.'에서 It이 가리키는 것은?",
+    options:["the whale (고래)","the bubble (거품 하나)","the net (그물)","the fish (물고기)","the ocean (바다)"],
+    answer:2,
+    ex:"바로 앞 문장에서 거품들이 'a net(그물)'을 만든다고 했고, 그 그물이 물고기를 가두는 것이므로 It = the net." },
+
+  { type:"mc",
+    cat:"내용일치",
+    q:"윗글의 내용과 일치하지 '않는' 것은?",
+    options:[
+      "혹등고래는 여러 방법으로 먹이를 잡는다.",
+      "거품 그물 먹이잡이는 바다에서 가장 똑똑한 사냥 기술 중 하나다.",
+      "혹등고래는 절대 함께 협력하지 않는다.",
+      "거품은 수면으로 올라가 그물을 만든다.",
+      "고래는 입을 크게 벌려 물고기를 잡는다."],
+    answer:2,
+    ex:"본문은 'sometimes work together in groups(가끔 무리 지어 협력)'라고 했으므로 '절대 협력하지 않는다'는 틀려요." },
+
+  // ---------- 어휘 ----------
+  { type:"mc",
+    cat:"어휘",
+    q:"본문 'It traps the fish inside.'에서 trap의 뜻으로 알맞은 것은?",
+    options:["풀어주다","가두다, 덫에 걸리게 하다","헤엄치다","요리하다","만들다"],
+    answer:1,
+    ex:"trap = (빠져나가지 못하게) 가두다/덫에 걸리게 하다. 그물 안에 물고기를 가두는 것." },
+
+  { type:"mc",
+    cat:"어휘",
+    q:"본문 'catch food in various ways'에서 various의 뜻은?",
+    options:["적은","다양한, 여러 가지의","빠른","똑똑한","아름다운"],
+    answer:1,
+    ex:"various = 다양한, 여러 가지의. 'various ways' = 여러 가지 방법." },
+
+  { type:"short",
+    cat:"어휘·영작",
+    q:"'혹등고래'를 뜻하는 본문 속 영어 단어(두 단어)를 쓰시오. (단수형)",
+    en:"힌트: hump(혹) + back(등) + ...",
+    answer:["humpback whale","a humpback whale"],
+    ex:"정답: humpback whale. hump(혹) + back(등) + whale(고래) = 혹등고래." },
+
+  { type:"short",
+    cat:"어휘·빈칸",
+    q:"빈칸에 알맞은 한 단어를 쓰시오.",
+    en:"They use less ________ to catch food. (먹이를 잡는 데 더 적은 ___을(를) 쓴다)",
+    answer:["energy"],
+    ex:"정답: energy(에너지). 'use less energy' = 에너지를 덜 쓰다." },
+
+  // ---------- 문장 완성 (원본 3번 변형) ----------
+  { type:"short",
+    cat:"문장완성",
+    q:"본문 내용에 맞게 빈칸을 채우시오. (한 단어)",
+    en:"Humpback whales swim in a(n) ________ underwater and blow bubbles.",
+    answer:["circle"],
+    ex:"정답: circle(원). 'swims in a circle underwater' — 물속에서 원을 그리며 헤엄쳐요." },
+
+  { type:"short",
+    cat:"문장완성",
+    q:"본문 내용에 맞게 빈칸을 채우시오. (한 단어)",
+    en:"These bubbles become a(n) ________ to trap the fish inside.",
+    answer:["net"],
+    ex:"정답: net(그물). 거품이 모여 물고기를 가두는 '그물'이 돼요." },
+
+  { type:"short",
+    cat:"문장완성",
+    q:"본문 내용에 맞게 빈칸을 채우시오. (한 단어)",
+    en:"The whales swim straight up through the ________ and catch the fish.",
+    answer:["center","centre"],
+    ex:"정답: center(중심). 'swims straight up through the center' — 중심을 통해 곧장 올라가요." },
+
+  // ---------- 문법 ----------
+  { type:"mc",
+    cat:"문법·현재시제",
+    q:"빈칸에 들어갈 동사의 알맞은 형태는? (주어가 단수·현재시제)",
+    en:"A humpback whale ________ in a circle underwater.",
+    options:["swim","swims","swimming","swam","to swim"],
+    answer:1,
+    ex:"주어 'A humpback whale'는 3인칭 단수, 현재시제이므로 동사에 -s를 붙여 swims." },
+
+  { type:"mc",
+    cat:"문법·최상급",
+    q:"빈칸에 들어갈 알맞은 형태는?",
+    en:"It is one of the ________ hunting skills in the ocean.",
+    options:["smart","smarter","smartest","most smart","smartly"],
+    answer:2,
+    ex:"'one of the + 최상급 + 복수명사' 구조. smart의 최상급은 smartest. (the smartest hunting skills)" }
+];
+
+let cur = 0;
+const responses = new Array(questions.length).fill(null);
+
+const $ = id => document.getElementById(id);
+
+function startQuiz(){
+  $("screen-start").classList.add("hidden");
+  $("screen-quiz").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = questions[cur];
+  $("progbar").style.width = ((cur)/questions.length*100) + "%";
+  $("progtext").textContent = `${cur+1} / ${questions.length} 문항`;
+  $("qnum").textContent = `Q${cur+1}.`;
+  $("qtype").textContent = q.cat;
+
+  let html = q.q;
+  if(q.en) html += `<span class="en">${q.en}</span>`;
+  $("qtext").innerHTML = html;
+
+  const area = $("answerArea");
+  area.innerHTML = "";
+  if(q.type === "mc"){
+    q.options.forEach((opt,i)=>{
+      const d = document.createElement("div");
+      d.className = "opt";
+      d.dataset.idx = i;
+      d.innerHTML = `<span class="key">${i+1}</span><span>${opt}</span>`;
+      d.onclick = ()=>selectOpt(i);
+      area.appendChild(d);
+    });
+    if(responses[cur]!==null) markSel(responses[cur]);
+    $("quizHint").innerHTML = `<kbd>1</kbd>~<kbd>${q.options.length}</kbd> 선택 · <kbd>Enter</kbd> 제출`;
+  } else {
+    const inp = document.createElement("input");
+    inp.type="text"; inp.id="textInput"; inp.placeholder="영어로 답을 입력하세요";
+    inp.autocomplete="off"; inp.autocapitalize="off"; inp.spellcheck=false;
+    if(responses[cur]!==null) inp.value = responses[cur];
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter"){e.preventDefault();submitAnswer();} });
+    area.appendChild(inp);
+    setTimeout(()=>inp.focus(),50);
+    $("quizHint").innerHTML = `답 입력 후 <kbd>Enter</kbd> 제출`;
+  }
+  $("nextBtn").textContent = (cur === questions.length-1) ? "결과 보기 ✅" : "제출 ▶";
+}
+
+function selectOpt(i){
+  responses[cur] = i;
+  markSel(i);
+}
+function markSel(i){
+  document.querySelectorAll(".opt").forEach(o=>{
+    o.classList.toggle("sel", Number(o.dataset.idx)===i);
+  });
+}
+
+function submitAnswer(){
+  const q = questions[cur];
+  if(q.type==="mc"){
+    if(responses[cur]===null){ flashHint("답을 선택해주세요 (1~"+q.options.length+")"); return; }
+  } else {
+    const v = ($("textInput")?.value||"").trim();
+    if(v===""){ flashHint("답을 입력해주세요"); return; }
+    responses[cur] = v;
+  }
+  if(cur === questions.length-1){ showResult(); }
+  else { cur++; renderQuestion(); }
+}
+
+function flashHint(msg){
+  const h=$("quizHint");
+  h.innerHTML = `<span style="color:var(--bad);font-weight:800">${msg}</span>`;
+  setTimeout(()=>{ renderHint(); },1400);
+}
+function renderHint(){
+  const q=questions[cur];
+  if(q.type==="mc") $("quizHint").innerHTML=`<kbd>1</kbd>~<kbd>${q.options.length}</kbd> 선택 · <kbd>Enter</kbd> 제출`;
+  else $("quizHint").innerHTML=`답 입력 후 <kbd>Enter</kbd> 제출`;
+}
+
+function normalize(s){
+  return String(s).toLowerCase().trim().replace(/[.,!?'"]/g,"").replace(/\s+/g," ").replace(/^(a|an|the)\s+/,"");
+}
+function isCorrect(q,resp){
+  if(resp===null||resp===undefined||resp==="") return false;
+  if(q.type==="mc") return resp===q.answer;
+  const n = normalize(resp);
+  return q.answer.some(a=>normalize(a)===n);
+}
+function answerText(q,resp){
+  if(q.type==="mc") return (resp!==null&&resp!==undefined) ? `${resp+1}. ${q.options[resp]}` : "(무응답)";
+  return (resp!==null&&resp!==undefined&&resp!=="") ? resp : "(무응답)";
+}
+function correctText(q){
+  if(q.type==="mc") return `${q.answer+1}. ${q.options[q.answer]}`;
+  return q.answer[0];
+}
+
+function showResult(){
+  $("progbar").style.width="100%";
+  $("screen-quiz").classList.add("hidden");
+  $("screen-result").classList.remove("hidden");
+
+  let correct=0;
+  questions.forEach((q,i)=>{ if(isCorrect(q,responses[i])) correct++; });
+  const total=questions.length;
+  const pct=Math.round(correct/total*100);
+
+  $("scoreNum").textContent = `${correct} / ${total}`;
+  let msg;
+  if(pct===100) msg="완벽해요! 🏆 지문을 완전히 마스터했어요!";
+  else if(pct>=80) msg=`${pct}점! 아주 잘했어요 👍 조금만 더 다지면 완벽!`;
+  else if(pct>=60) msg=`${pct}점! 잘하고 있어요 💪 오답 해설 꼭 확인하세요.`;
+  else msg=`${pct}점. 해설 보면서 한 번 더 풀어봐요! 화이팅 🔥`;
+  $("scoreMsg").textContent = msg;
+
+  // review (화면)
+  const rl=$("reviewList"); rl.innerHTML="";
+  questions.forEach((q,i)=>{
+    const ok=isCorrect(q,responses[i]);
+    const div=document.createElement("div");
+    div.className="rev "+(ok?"correct":"wrong");
+    let inner = `<div class="rq"><span class="tag ${ok?'ok':'no'}">${ok?'정답':'오답'}</span> &nbsp;Q${i+1}. ${q.q}</div>`;
+    if(q.en) inner += `<div class="line" style="color:#94a3b8">${q.en}</div>`;
+    if(!ok){
+      inner += `<div class="line you">✗ 내 답: ${answerText(q,responses[i])}</div>`;
+      inner += `<div class="line ans">✓ 정답: ${correctText(q)}</div>`;
+      inner += `<div class="ex">💡 ${q.ex}</div>`;
+    } else {
+      inner += `<div class="line ans">✓ 정답: ${correctText(q)}</div>`;
+    }
+    div.innerHTML=inner;
+    rl.appendChild(div);
+  });
+
+  buildCopyText(correct,total,pct);
+}
+
+let RESULT_TEXT="";
+function buildCopyText(correct,total,pct){
+  let t = `[지나티처님께 결과 보고]\n`;
+  t += `🐋 Lesson 4 More Reading 1 - Bubble-Net Feeding 변형문제\n`;
+  t += `👩‍🎓 ${STUDENT}\n`;
+  t += `📊 점수: ${correct}/${total} (${pct}점)\n`;
+
+  const wrongs=[];
+  questions.forEach((q,i)=>{ if(!isCorrect(q,responses[i])) wrongs.push(i); });
+
+  if(wrongs.length===0){
+    t += `✅ 전부 정답! 만점이에요! 🏆\n`;
+  } else {
+    t += `❌ 틀린 문항: ${wrongs.map(i=>i+1).join(", ")}번\n`;
+    t += `\n━━━━━━━━━━\n📌 오답 정리 (문제 · 내 답 · 정답 · 해설)\n`;
+    wrongs.forEach(i=>{
+      const q=questions[i];
+      t += `\n[Q${i+1}] ${q.q}\n`;
+      if(q.en) t += `   ▷ ${q.en}\n`;
+      t += `   ✗ 내가 쓴 답: ${answerText(q,responses[i])}\n`;
+      t += `   ✓ 정답: ${correctText(q)}\n`;
+      t += `   💡 해설: ${q.ex}\n`;
+    });
+    t += `━━━━━━━━━━\n`;
+  }
+  t += `\n수고했습니당 ~~~ ㅎㅎㅎ`;
+  RESULT_TEXT=t;
+  $("copyPreview").textContent=t;
+}
+
+function copyResult(){
+  const done=()=>showToast();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(RESULT_TEXT).then(done).catch(()=>fallbackCopy());
+  } else fallbackCopy();
+}
+function fallbackCopy(){
+  const ta=document.createElement("textarea");
+  ta.value=RESULT_TEXT; document.body.appendChild(ta); ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  document.body.removeChild(ta); showToast();
+}
+function showToast(){
+  const t=$("toast"); t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),1600);
+}
+
+// 전역 키 입력: 숫자키 선택 / 엔터 진행
+document.addEventListener("keydown",e=>{
+  if(!$("screen-start").classList.contains("hidden")){
+    if(e.key==="Enter"){ e.preventDefault(); startQuiz(); }
+    return;
+  }
+  if($("screen-quiz").classList.contains("hidden")) return;
+  const q=questions[cur];
+  if(q.type==="mc"){
+    const n=parseInt(e.key,10);
+    if(n>=1 && n<=q.options.length){ e.preventDefault(); selectOpt(n-1); return; }
+    if(e.key==="Enter"){ e.preventDefault(); submitAnswer(); }
+  }
+  // short answer의 Enter는 input 자체 핸들러가 처리
+});
+</script>
+</body>
+</html>
